@@ -9,19 +9,22 @@ import (
 
 type Package struct {
 	bun.BaseModel `bun:"table:package,alias:p"`
-	Id            uuid.UUID      `bun:",pk,autoincrement,type:uuid,default:uuid_generate_v4()"`
-	Name          string         `bun:"name"`
-	Language      string         `bun:"language"`
-	Description   string         `bun:"description"`
-	Homepage      string         `bun:"homepage"`
-	LatestVersion string         `bun:"latest_version"`
-	Versions      []Version      `bun:"versions,rel:has-many,join:id=package_id"`
-	Time          time.Time      `bun:"time"`
-	Keywords      []string       `bun:"keywords"`
-	Source        Source         `bun:"source"`
-	License       string         `json:"license"`
-	Licenses      []LicenseNpm   `json:"licenses"`
-	Extra         map[string]any `bun:"extra"`
+	Id            uuid.UUID `bun:",pk,autoincrement,type:uuid,default:uuid_generate_v4()"`
+	Name          string    `bun:"name"`
+	Language      string    `bun:"language"`
+	Description   string    `bun:"description"`
+	Homepage      string    `bun:"homepage"`
+	LatestVersion string    `bun:"latest_version"`
+	Versions      []Version `bun:"versions,rel:has-many,join:id=package_id"`
+	// Time is the latest version's release time; null when the registry gives none.
+	Time time.Time `bun:"time,nullzero"`
+	// FetchedAt is when the row was last downloaded from the registry; null when never fetched.
+	FetchedAt time.Time      `bun:"fetched_at,nullzero"`
+	Keywords  []string       `bun:"keywords"`
+	Source    Source         `bun:"source"`
+	License   string         `json:"license"`
+	Licenses  []LicenseNpm   `json:"licenses"`
+	Extra     map[string]any `bun:"extra"`
 }
 
 type LicenseNpm struct {
