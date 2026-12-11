@@ -1,5 +1,10 @@
 package exceptions
 
+import (
+	"slices"
+	"sync"
+)
+
 type ERROR_TYPE string
 
 type PublicError struct {
@@ -12,7 +17,10 @@ type PrivateError struct {
 	Description string     `json:"description"`
 }
 
-var errors []Error
+var (
+	mu     sync.Mutex
+	errors []Error
+)
 
 type Error struct {
 	Private ErrorContent `json:"private_error"`
@@ -34,11 +42,23 @@ func AddError(public_description string, public_type ERROR_TYPE, private_descrip
 		Description: private_description,
 		Type:        private_type,
 	}
+	mu.Lock()
+	defer mu.Unlock()
 	errors = append(errors, error)
 }
 
+// ResetErrors empties the error list.
+func ResetErrors() {
+	mu.Lock()
+	defer mu.Unlock()
+	errors = nil
+}
+
+// GetErrors returns a copy of the errors added since the last reset, or nil when there are none.
 func GetErrors() []Error {
-	return errors
+	mu.Lock()
+	defer mu.Unlock()
+	return slices.Clone(errors)
 }
 
 const (
